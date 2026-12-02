@@ -1,8 +1,9 @@
 import unittest
 
 import numpy as np
+from sklearn.neural_network import MLPClassifier
 
-from projeto import fit_dea_frontier, score_against_frontier
+from projeto import fit_dea_frontier, make_models, score_against_frontier
 
 
 class DeaFrontierTests(unittest.TestCase):
@@ -22,6 +23,19 @@ class DeaFrontierTests(unittest.TestCase):
         frontier = fit_dea_frontier(reference)
         with self.assertRaisesRegex(ValueError, "cone das saídas"):
             score_against_frontier(frontier, np.array([[0.0, 1.0]]))
+
+
+class ModelArchitectureTests(unittest.TestCase):
+    def test_original_and_compact_mlp_architectures_are_both_available(self):
+        models = make_models(seed=42)
+        original_mlp = models["MLP"].named_steps["mlpclassifier"]
+        compact_mlp = models["MLP compacta"].named_steps["mlpclassifier"]
+
+        self.assertIsInstance(original_mlp, MLPClassifier)
+        self.assertEqual(original_mlp.hidden_layer_sizes, (64,))
+        self.assertIsInstance(compact_mlp, MLPClassifier)
+        self.assertEqual(compact_mlp.hidden_layer_sizes, (32, 16))
+        self.assertLess(sum(compact_mlp.hidden_layer_sizes), sum(original_mlp.hidden_layer_sizes))
 
 
 if __name__ == "__main__":
